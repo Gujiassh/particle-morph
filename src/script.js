@@ -90,13 +90,15 @@ gui.addColor(debugObject, 'clearColor').onChange(() => {
 })
 renderer.setClearColor(debugObject.clearColor)
 
-let particles = null
-
+const particles = {
+  index: 0,
+  colorA: '#ff5580',
+  colorB: '#4c6bff',
+}
 gltfLoader.load('./models.glb', (gltf) => {
   /**
    * Particles
    */
-  particles = {}
   particles.index = 0
   const positions = gltf.scene.children.map((child) => {
     return child.geometry.attributes.position
@@ -152,6 +154,8 @@ gltfLoader.load('./models.glb', (gltf) => {
         )
       ),
       uProgress: new THREE.Uniform(0),
+      uColorA: new THREE.Uniform(new THREE.Color(particles.colorA)),
+      uColorB: new THREE.Uniform(new THREE.Color(particles.colorB)),
     },
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -159,11 +163,13 @@ gltfLoader.load('./models.glb', (gltf) => {
 
   // Points
   particles.points = new THREE.Points(particles.geometry, particles.material)
+  particles.points.frustumCulled = false
   scene.add(particles.points)
 
   particles.morph = (index) => {
-  particles.geometry.attributes.position = particles.positions[particles.index]
-  particles.geometry.attributes.aPositionTarget = particles.positions[index]
+    particles.geometry.attributes.position =
+      particles.positions[particles.index]
+    particles.geometry.attributes.aPositionTarget = particles.positions[index]
     gsap.fromTo(
       particles.material.uniforms.uProgress,
       { value: 0 },
@@ -171,10 +177,18 @@ gltfLoader.load('./models.glb', (gltf) => {
     )
     particles.index = index
   }
-    particles.morph0 = () => {  particles.morph(0) }
-    particles.morph1 = () => {  particles.morph(1) }
-    particles.morph2 = () => {  particles.morph(2) }
-    particles.morph3 = () => {  particles.morph(3) }
+  particles.morph0 = () => {
+    particles.morph(0)
+  }
+  particles.morph1 = () => {
+    particles.morph(1)
+  }
+  particles.morph2 = () => {
+    particles.morph(2)
+  }
+  particles.morph3 = () => {
+    particles.morph(3)
+  }
 
   gui
     .add(particles.material.uniforms.uProgress, 'value')
@@ -182,10 +196,16 @@ gltfLoader.load('./models.glb', (gltf) => {
     .max(1)
     .step(0.001)
     .name('uProgress')
-    gui.add(particles, 'morph0')
-    gui.add(particles, 'morph1')
-    gui.add(particles, 'morph2')
-    gui.add(particles, 'morph3')
+  gui.add(particles, 'morph0')
+  gui.add(particles, 'morph1')
+  gui.add(particles, 'morph2')
+  gui.add(particles, 'morph3')
+  gui.addColor(particles, 'colorA').onChange(() => {
+    particles.material.uniforms.uColorA.value.set(particles.colorA)
+  })
+  gui.addColor(particles, 'colorB').onChange(() => {
+    particles.material.uniforms.uColorB.value.set(particles.colorB)
+  })
 })
 
 /**

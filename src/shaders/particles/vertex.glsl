@@ -1,6 +1,8 @@
 uniform vec2 uResolution;
 uniform float uSize;
 uniform float uProgress;
+uniform vec3 uColorA;
+uniform vec3 uColorB;
 
 attribute vec3 aPositionTarget;
 varying vec3 vColor;
@@ -26,5 +28,5 @@ void main() {
     // Point size
     gl_PointSize = uSize * uResolution.y;
     gl_PointSize *= (1.0 / -viewPosition.z);
-    vColor = vec3(noise);
+    vColor = mix(uColorA, uColorB, noise);
 }
